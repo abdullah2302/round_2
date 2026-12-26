@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Prisma, Role } from "@prisma/client";
+import ApplicationFilters from "./ApplicationFilters";
 
 type App = Prisma.ApplicationGetPayload<{ include: { agent: true; university: true } }>;
 type Props = { apps: App[]; signed: { signedUrl: string | null }[] | null; role: Role; params: Record<string, string | undefined>; page: number; pages: number; senders: { id: string; name: string }[]; title: string; emptyMessage: string };
@@ -11,35 +12,7 @@ export default function ApplicationList({ apps, signed, role, params, page, page
     <section>
       <div className="panel mb-4">
         <h2 className="mb-3 text-xl font-semibold">{title}</h2>
-        <form key={`${q}${status}${agent}${from}`} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="sm:col-span-2 lg:col-span-3">
-            <label className="mb-1 block text-sm font-medium" htmlFor="application-search">Search</label>
-            <input id="application-search" name="q" defaultValue={q} placeholder="Name or email" aria-label="Search" />
-          </div>
-          <div className="lg:col-span-2">
-            <label className="mb-1 block text-sm font-medium" htmlFor="application-status">Status</label>
-            <select id="application-status" name="status" defaultValue={status} aria-label="Status">
-              <option value="">All statuses</option><option>PENDING</option><option>ACCEPTED</option><option>REJECTED</option>
-            </select>
-          </div>
-          {role === "UNIVERSITY" && (
-            <div className="lg:col-span-3">
-              <label className="mb-1 block text-sm font-medium" htmlFor="application-agent">Agent</label>
-              <select id="application-agent" name="agent" defaultValue={agent} aria-label="Agent">
-                <option value="">All agents</option>
-                {senders.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-              </select>
-            </div>
-          )}
-          <div className={role === "UNIVERSITY" ? "lg:col-span-2" : "lg:col-span-3"}>
-            <label className="mb-1 block text-sm font-medium" htmlFor="application-from">Submitted from</label>
-            <input id="application-from" name="from" type="date" defaultValue={from} aria-label="Submitted from" />
-          </div>
-          <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-2">
-            <button className="w-full">Filter</button>
-            {(q || status || agent || from) && <Link href="/dashboard" className="rounded-lg border border-brand/25 px-4 py-2.5 text-center font-semibold">Clear</Link>}
-          </div>
-        </form>
+        <ApplicationFilters key={`${q}${status}${agent}${from}`} role={role} params={params} senders={senders} />
       </div>
       {apps.length === 0 && <p className="panel">{emptyMessage}</p>}
       <ul className="grid gap-3 sm:grid-cols-2">
