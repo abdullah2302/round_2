@@ -7,9 +7,9 @@ export const metadata = { title: "Uni Portal" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={font.className}>
+      <body className={`${font.className} flex min-h-screen flex-col`}>
         <Navbar />
-        <main className="mx-auto max-w-7xl p-4 sm:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-8 sm:py-8">{children}</main>
         <Footer />
       </body>
     </html>

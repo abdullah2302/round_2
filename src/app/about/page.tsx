@@ -12,7 +12,7 @@ export default function About() {
     <div className="space-y-14">
       <article className="panel space-y-5">
         <p className="font-semibold text-brand">ABOUT UNI PORTAL</p>
-        <h1 className="text-4xl font-bold sm:text-5xl">Making university applications easier to manage</h1>
+        <h1 className="text-3xl font-bold sm:text-4xl lg:text-5xl">Making university applications easier to manage</h1>
         <p className="max-w-3xl text-lg text-ink/70">Uni Portal brings students, education agents and universities into one organized application workflow.</p>
       </article>
 

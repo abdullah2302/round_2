@@ -6,19 +6,21 @@ export default async function Navbar() {
   const me = await getProfile();
   return (
     <nav className="border-b border-brand/15 bg-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-5 px-4 py-4 sm:px-8">
-        <Link href="/" className="mr-auto text-xl font-bold text-brand">Uni Portal</Link>
-        <Link href="/">Home</Link>
-        <Link href="/about">About</Link>
-        {me ? (
-          <>
-            <Link href="/dashboard">Dashboard</Link>
-            <span className="font-semibold">{me.name}</span>
-            <form action={logout}><button>Logout</button></form>
-          </>
-        ) : (
-          <Link href="/login" className="rounded-lg bg-accent px-4 py-2 font-semibold">Login</Link>
-        )}
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-5 sm:px-8 sm:py-4">
+        <Link href="/" className="text-xl font-bold text-brand sm:mr-auto">Uni Portal</Link>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-brand/10 pt-3 text-sm sm:flex-nowrap sm:justify-end sm:border-0 sm:pt-0 sm:text-base">
+          <Link href="/">Home</Link>
+          <Link href="/about">About</Link>
+          {me ? (
+            <>
+              <Link href="/dashboard">Dashboard</Link>
+              <span className="min-w-0 max-w-24 truncate font-semibold sm:max-w-32" title={me.name}>{me.name}</span>
+              <form action={logout}><button className="px-3 py-2 text-sm sm:px-4 sm:py-2.5 sm:text-base">Logout</button></form>
+            </>
+          ) : (
+            <Link href="/login" className="rounded-lg bg-accent px-4 py-2 font-semibold text-ink">Login</Link>
+          )}
+        </div>
       </div>
     </nav>
   );

@@ -11,12 +11,12 @@ export default function ApplicationForm({ students, unis }: { students: Profile[
   const err = (k: string) => state.errors?.[k] && <span className="text-sm text-red-700">{state.errors[k]![0]}</span>;
 
   return (
-    <form className="panel mb-8 grid gap-3 sm:grid-cols-2" onSubmit={(e) => {
+    <form className="panel mb-8 grid min-w-0 gap-3 sm:grid-cols-2" onSubmit={(e) => {
       e.preventDefault();
       const data = new FormData(e.currentTarget);
       startTransition(() => action(data));
     }}>
-      <div>
+      <div className="min-w-0">
         <select {...bind("studentId")} aria-label="Student" onChange={(e) => {
           const [firstName, ...rest] = students.find((s) => s.id === e.target.value)?.name.split(" ") ?? [""];
           setV({ ...v, studentId: e.target.value, firstName, lastName: rest.join(" ") });
@@ -26,17 +26,17 @@ export default function ApplicationForm({ students, unis }: { students: Profile[
         </select>
         {err("studentId")}
       </div>
-      <div>
+      <div className="min-w-0">
         <select {...bind("universityId")} aria-label="University">
           <option value="" disabled>Select university</option>
           {unis.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
         </select>
         {err("universityId")}
       </div>
-      <div><input {...bind("firstName")} placeholder="First name" />{err("firstName")}</div>
-      <div><input {...bind("lastName")} placeholder="Last name" />{err("lastName")}</div>
-      <div><input {...bind("phone")} type="tel" placeholder="Phone number" />{err("phone")}</div>
-      <FileInput name="photo" label="Photo" accept="image/jpeg,image/png,image/webp" maxMB={2} />
+      <div className="min-w-0"><input {...bind("firstName")} placeholder="First name" />{err("firstName")}</div>
+      <div className="min-w-0"><input {...bind("lastName")} placeholder="Last name" />{err("lastName")}</div>
+      <div className="min-w-0"><input {...bind("phone")} type="tel" placeholder="Phone number" />{err("phone")}</div>
+      <div className="min-w-0"><FileInput name="photo" label="Photo" accept="image/jpeg,image/png,image/webp" maxMB={2} /></div>
       {state.message && <p role="alert" className="note sm:col-span-2">{state.message}</p>}
       <button disabled={pending} className="disabled:opacity-50 sm:col-span-2">{pending ? "Submitting..." : "Submit form"}</button>
     </form>

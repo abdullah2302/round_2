@@ -4,8 +4,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const { msg } = await searchParams;
   return (
     <div className="grid overflow-hidden rounded-3xl border border-brand/15 bg-white md:grid-cols-2">
-      <section className="bg-brand p-8 text-white">
-        <h1 className="text-4xl font-bold leading-tight">Uni Portal</h1>
+      <section className="bg-brand p-6 text-white sm:p-8">
+        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Uni Portal</h1>
         <p className="mt-3 text-white/80">Students pick an agent, agents submit admission forms, universities review them in one place.</p>
         <div className="mt-8 h-1.5 w-20 rounded bg-accent" />
       </section>

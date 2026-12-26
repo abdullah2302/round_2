@@ -16,8 +16,8 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   return (
     <>
       <Link href="/dashboard" className="font-semibold text-brand underline">Back to forms</Link>
-      <article className="panel mt-4 flex flex-col gap-6 sm:flex-row">
-        {data && <img src={data.signedUrl} alt="Student" className="h-48 w-48 rounded-2xl object-cover" />}
+      <article className="panel mt-4 flex min-w-0 flex-col gap-5 sm:flex-row sm:gap-6">
+        {data && <img src={data.signedUrl} alt="Student" className="h-40 w-40 self-center rounded-2xl object-cover sm:h-48 sm:w-48 sm:self-start" />}
         <div className="min-w-0 flex-1">
           <h1 className="mb-4 text-3xl font-bold">{a.firstName} {a.lastName}</h1>
           <dl className="grid gap-x-6 gap-y-2 break-words sm:grid-cols-[auto_1fr]">

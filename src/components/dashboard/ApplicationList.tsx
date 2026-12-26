@@ -44,10 +44,10 @@ export default function ApplicationList({ apps, signed, role, params, page, page
       {apps.length === 0 && <p className="panel">No forms found.</p>}
       <ul className="grid gap-3 sm:grid-cols-2">
         {apps.map((a, i) => (
-          <li key={a.id}>
-            <Link href={`/dashboard/${a.id}`} className="panel flex items-center gap-4 hover:border-brand">
-              <img src={signed?.[i]?.signedUrl ?? undefined} alt="" className="h-16 w-16 rounded-xl object-cover" />
-              <span className="min-w-0">
+          <li key={a.id} className="min-w-0">
+            <Link href={`/dashboard/${a.id}`} className="panel flex min-w-0 items-center gap-3 p-4 hover:border-brand sm:gap-4 sm:p-5">
+              <img src={signed?.[i]?.signedUrl ?? undefined} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16" />
+              <span className="min-w-0 flex-1">
                 <b className="block truncate text-lg">{a.firstName} {a.lastName}</b>
                 <span className="block truncate text-sm text-ink/70">
                   {role === "UNIVERSITY" ? `Agent: ${a.agent.name}` : a.university.name}

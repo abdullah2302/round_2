@@ -48,14 +48,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {msg && <p role="status" className="note">{msg}</p>}
       <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[["Total", count("PENDING") + count("ACCEPTED") + count("REJECTED")], ["Pending", count("PENDING")], ["Accepted", count("ACCEPTED")], ["Rejected", count("REJECTED")]].map(([k, v]) => (
-          <div key={k} className="panel"><dt>{k}</dt><dd className="text-3xl font-bold">{v}</dd></div>
+          <div key={k} className="panel min-w-0 p-3 sm:p-5"><dt className="text-sm sm:text-base">{k}</dt><dd className="text-2xl font-bold sm:text-3xl">{v}</dd></div>
         ))}
       </dl>
       {me.role === "STUDENT" && me.pendingAgentId && <p className="note">Your request is waiting for the agent.</p>}
       {requests.map((r) => (
-        <form key={r.id} action={answerRequest} className="panel mb-3 flex flex-wrap items-center gap-3">
+        <form key={r.id} action={answerRequest} className="panel mb-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <input type="hidden" name="studentId" value={r.id} />
-          <p className="mr-auto">{r.name} ({r.email}) wants to hire you</p>
+          <p className="break-words sm:mr-auto">{r.name} ({r.email}) wants to hire you</p>
           <SubmitButton name="answer" value="accept">Accept</SubmitButton>
           <SubmitButton name="answer" value="reject">Reject</SubmitButton>
         </form>

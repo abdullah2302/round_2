@@ -4,12 +4,12 @@ import { chooseAgent } from "@/actions/students";
 
 export default function AgentPicker({ me, agents }: { me: Profile; agents: Profile[] }) {
   return (
-        <form action={chooseAgent} className="panel mb-8 flex flex-wrap gap-3">
-          <select name="agentId" aria-label="Agent" required defaultValue={me.agentId ?? ""} className="flex-1">
+        <form action={chooseAgent} className="panel mb-8 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <select name="agentId" aria-label="Agent" required defaultValue={me.agentId ?? ""} className="min-w-0">
             <option value="" disabled>Select your agent</option>
             {agents.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
           </select>
-          <SubmitButton>Send hire request</SubmitButton>
+          <SubmitButton className="w-full sm:w-auto">Send hire request</SubmitButton>
         </form>
   );
 }
