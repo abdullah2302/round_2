@@ -2,15 +2,15 @@ import Link from "next/link";
 import type { Prisma, Role } from "@prisma/client";
 
 type App = Prisma.ApplicationGetPayload<{ include: { agent: true; university: true } }>;
-type Props = { apps: App[]; signed: { signedUrl: string | null }[] | null; role: Role; params: Record<string, string | undefined>; page: number; pages: number; senders: { id: string; name: string }[] };
+type Props = { apps: App[]; signed: { signedUrl: string | null }[] | null; role: Role; params: Record<string, string | undefined>; page: number; pages: number; senders: { id: string; name: string }[]; title: string; emptyMessage: string };
 
-export default function ApplicationList({ apps, signed, role, params, page, pages, senders }: Props) {
+export default function ApplicationList({ apps, signed, role, params, page, pages, senders, title, emptyMessage }: Props) {
   const { q = "", status = "", agent = "", from = "" } = params;
   const link = (n: number) => ({ query: { q, status, agent, from, page: n } });
   return (
     <section>
       <div className="panel mb-4">
-        <h2 className="mb-3 text-xl font-semibold">Submitted forms</h2>
+        <h2 className="mb-3 text-xl font-semibold">{title}</h2>
         <form key={`${q}${status}${agent}${from}`} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
           <div className="sm:col-span-2 lg:col-span-3">
             <label className="mb-1 block text-sm font-medium" htmlFor="application-search">Search</label>
@@ -41,7 +41,7 @@ export default function ApplicationList({ apps, signed, role, params, page, page
           </div>
         </form>
       </div>
-      {apps.length === 0 && <p className="panel">No forms found.</p>}
+      {apps.length === 0 && <p className="panel">{emptyMessage}</p>}
       <ul className="grid gap-3 sm:grid-cols-2">
         {apps.map((a, i) => (
           <li key={a.id} className="min-w-0">
