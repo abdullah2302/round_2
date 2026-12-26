@@ -8,8 +8,10 @@ Uni Portal is a university application workspace for students, education agents,
 - Student-to-agent requests and agent approval.
 - Application submission for students connected to an agent.
 - University review with `PENDING`, `ACCEPTED`, and `REJECTED` statuses.
+- Role-specific in-app notifications with unread tracking and toast alerts.
 - Search and filters for application name/email, status, submission date, and (for universities) agent.
 - Private photo storage using Supabase Storage and signed URLs.
+- Persistent role-specific notifications, unread counts, and toast alerts.
 - Supabase authentication and PostgreSQL data access through Prisma.
 - Optional email notifications using Resend.
 
@@ -18,6 +20,7 @@ Uni Portal is a university application workspace for students, education agents,
 - Next.js App Router and React
 - TypeScript
 - Tailwind CSS
+- Font Awesome icons
 - Supabase Auth, Storage, and PostgreSQL
 - Prisma ORM
 
@@ -133,6 +136,16 @@ Public sign-up supports `STUDENT` and `AGENT` roles. To create a university user
 - Open an application and mark it `PENDING`, `ACCEPTED`, or `REJECTED`.
 - Add a comment when reviewing; a reason is required when rejecting.
 
+### Notifications
+
+Each signed-in role has an inbox with unread counts and a toast for new events:
+
+- Students are notified when an agent accepts or declines their request, and when an application is submitted or updated.
+- Agents are notified when a student requests to work with them and when a university updates an application.
+- Universities are notified when an agent submits an application.
+
+Notifications are stored in the `Notification` Prisma model. Run `npx prisma db push` after pulling this schema change and before starting or deploying the updated app.
+
 Application photos must be JPEG, PNG, or WebP and no larger than 2 MB. The application form does not request transcript or ID PDFs.
 
 ## Demo data
@@ -158,7 +171,7 @@ For local development, the seed password defaults to `Demo@12345`. Set `SEED_PAS
 | `npx prisma db push` | Apply the current Prisma schema to the configured database. |
 | `npx tsc --noEmit` | Run the TypeScript type check. |
 
-When changing the Prisma schema, apply the intended database change with `npx prisma db push` against the correct database. Review schema changes carefully before applying them to production.
+When changing the Prisma schema, apply the intended database change with `npx prisma db push` against the correct database. Review schema changes carefully before applying them to production. The notifications inbox requires the `Notification` model in `prisma/schema.prisma` to be pushed to the database before deploying.
 
 ## Deploying to Vercel
 

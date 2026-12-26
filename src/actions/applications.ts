@@ -31,7 +31,27 @@ export async function submitApplication(_: State, f: FormData): Promise<State> {
   if (await db.application.findFirst({ where: { email: student.email, universityId: uni.id } })) return { message: duplicate };
   try {
     const photoPath = await upload(f.get("photo") as File, me.id, PHOTO, 2);
-    await db.application.create({ data: { ...data, email: student.email, agentId: me.id, photoPath } });
+    await db.$transaction(async (tx) => {
+      const app = await tx.application.create({
+        data: { ...data, email: student.email, agentId: me.id, photoPath },
+      });
+      await tx.notification.createMany({
+        data: [
+          {
+            recipientId: student.id,
+            title: "Application submitted",
+            message: `Your application to ${uni.name} has been submitted by ${me.name}.`,
+            href: `/dashboard/${app.id}`,
+          },
+          {
+            recipientId: uni.id,
+            title: "New application received",
+            message: `${data.firstName} ${data.lastName}'s application was submitted by ${me.name}.`,
+            href: `/dashboard/${app.id}`,
+          },
+        ],
+      });
+    });
   } catch (e) {
     return { message: (e as { code?: string }).code === "P2002" ? duplicate : "Upload or save failed. Check your files." };
   }
@@ -46,9 +66,21 @@ export async function reviewApplication(f: FormData) {
   const comment = text(f, "comment").slice(0, 500);
   if (!(status in Status)) fail(`/dashboard/${id}`, "Invalid status");
   if (status === "REJECTED" && !comment) fail(`/dashboard/${id}`, "Write a reason for rejection");
-  const app = await db.application.findFirst({ where: { id, universityId: me.id }, include: { agent: true } });
+  const app = await db.application.findFirst({ where: { id, universityId: me.id }, include: { agent: true, university: true } });
   if (!app) fail("/dashboard", "Not allowed");
-  await db.application.update({ where: { id }, data: { status, comment: comment || null } });
+  const student = await db.profile.findUnique({ where: { email: app!.email } });
+  const recipients = [...new Set([student?.role === "STUDENT" ? student.id : null, app!.agentId].filter((id): id is string => id !== null))];
+  await db.$transaction(async (tx) => {
+    await tx.application.update({ where: { id }, data: { status, comment: comment || null } });
+    await tx.notification.createMany({
+      data: recipients.map((recipientId) => ({
+        recipientId,
+        title: `Application ${status.toLowerCase()}`,
+        message: comment || `The university updated your application to ${status.toLowerCase()}.`,
+        href: `/dashboard/${id}`,
+      })),
+    });
+  });
   await sendEmail([app!.email, app!.agent.email], `Application ${status.toLowerCase()}`, comment || `Status: ${status}`);
   revalidatePath("/dashboard", "layout");
 }
