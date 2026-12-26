@@ -10,9 +10,9 @@ export async function signup(f: FormData) {
   const name = text(f, "name");
   // University accounts cannot be created from public signup
   const role = text(f, "role") === "AGENT" ? "AGENT" : "STUDENT";
-  if (!name) fail("/login", "Enter your name");
+  if (!name) fail("/signup", "Enter your name");
   const { data, error } = await (await supabase()).auth.signUp({ email, password: text(f, "password") });
-  if (error || !data.user?.identities?.length) fail("/login", error?.message ?? "This email is already registered");
+  if (error || !data.user?.identities?.length) fail("/signup", error?.message ?? "This email is already registered");
   await db.profile.create({ data: { id: data.user!.id, email, name, role } });
   if (!data.session) fail("/login", "Confirm your email, then log in");
   revalidatePath("/", "layout");

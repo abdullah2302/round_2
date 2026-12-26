@@ -1,4 +1,5 @@
-import { login, signup } from "@/actions/auth";
+import { login } from "@/actions/auth";
+import Link from "next/link";
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const { msg } = await searchParams;
@@ -17,19 +18,9 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <input name="password" type="password" placeholder="Password" required />
           <button className="w-full">Login</button>
         </form>
-        <details className="mt-6">
-          <summary className="cursor-pointer font-semibold text-brand">Create a new account</summary>
-          <form action={signup} className="mt-3 space-y-3">
-            <input name="name" placeholder="Name" required />
-            <input name="email" type="email" placeholder="Email" required />
-            <input name="password" type="password" placeholder="Password" minLength={6} required />
-            <select name="role" aria-label="Role">
-              <option value="STUDENT">Student</option>
-              <option value="AGENT">Agent</option>
-            </select>
-            <button className="w-full">Sign up</button>
-          </form>
-        </details>
+        <p className="mt-6 text-sm text-ink/70">
+          Don’t have an account? <Link href="/signup" className="font-semibold text-brand underline">Sign up</Link>
+        </p>
       </section>
     </div>
   );

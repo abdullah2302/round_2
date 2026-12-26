@@ -41,7 +41,10 @@ export default async function Navbar() {
               <form action={logout}><button className="px-3 py-2 text-sm sm:px-4 sm:py-2.5 sm:text-base">Logout</button></form>
             </>
           ) : (
-            <Link href="/login" className="rounded-lg bg-accent px-4 py-2 font-semibold text-ink">Login</Link>
+            <>
+              <Link href="/signup" className="font-semibold text-brand">Sign up</Link>
+              <Link href="/login" className="rounded-lg bg-accent px-4 py-2 font-semibold text-ink">Login</Link>
+            </>
           )}
         </div>
       </div>

@@ -69,6 +69,8 @@ Node 22 is required by the seed command, which uses Node's `--env-file` option.
 
 Keep email confirmation enabled in Supabase Auth. New users must confirm their email before logging in.
 
+Sign-in is available at `/login`; account registration is on the separate `/signup` page. Public registration offers student and agent roles. University accounts must be promoted separately; see [University accounts](#university-accounts).
+
 ## Environment variables
 
 Copy the placeholder values from `.env.example`; do not copy secrets into source code or commit `.env`.
