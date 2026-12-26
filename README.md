@@ -5,6 +5,7 @@ Uni Portal is a university application workspace for students, education agents,
 ## Features
 
 - Role-based dashboards for students, agents, and universities.
+- Route-level skeleton loading states for page and application transitions.
 - Student-to-agent requests and agent approval.
 - Application submission for students connected to an agent.
 - University review with `PENDING`, `ACCEPTED`, and `REJECTED` statuses.
@@ -119,6 +120,8 @@ Public sign-up supports `STUDENT` and `AGENT` roles. To create a university user
 ### Student
 
 - Select an agent and send a request.
+- Withdraw a pending agent request.
+- Update the profile display name.
 - See whether the agent request is waiting for approval.
 - Track applications submitted for the student's email and view their status and feedback.
 
@@ -127,6 +130,8 @@ Public sign-up supports `STUDENT` and `AGENT` roles. To create a university user
 - Accept or decline student requests.
 - View connected students.
 - Submit applications for connected students to a university.
+- Edit or delete their own applications while the application is still pending.
+- Update the profile display name.
 - Track application status and follow up on rejected applications.
 
 ### University
@@ -135,6 +140,7 @@ Public sign-up supports `STUDENT` and `AGENT` roles. To create a university user
 - Filter by name/email, status, submission date, or agent.
 - Open an application and mark it `PENDING`, `ACCEPTED`, or `REJECTED`.
 - Add a comment when reviewing; a reason is required when rejecting.
+- Update the profile display name.
 
 ### Notifications
 
@@ -147,6 +153,8 @@ Each signed-in role has an inbox with unread counts and a toast for new events:
 Notifications are stored in the `Notification` Prisma model. Run `npx prisma db push` after pulling this schema change and before starting or deploying the updated app.
 
 Application photos must be JPEG, PNG, or WebP and no larger than 2 MB. The application form does not request transcript or ID PDFs.
+
+An agent may edit an application's first name, last name, and phone number or delete it only while its status is `PENDING`. Deleting a pending application also removes its uploaded photo; if photo cleanup fails, the dashboard reports that separately. Profile editing changes the display name only; email addresses remain tied to Supabase Auth and application records.
 
 ## Demo data
 

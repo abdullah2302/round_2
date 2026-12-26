@@ -24,6 +24,18 @@ export async function chooseAgent(f: FormData) {
   fail("/dashboard", "Request sent to the agent");
 }
 
+export async function withdrawAgentRequest() {
+  const me = await requireProfile();
+  if (me.role !== "STUDENT") fail("/dashboard", "Only students can withdraw agent requests");
+  const result = await db.profile.updateMany({
+    where: { id: me.id, pendingAgentId: { not: null } },
+    data: { pendingAgentId: null },
+  });
+  if (!result.count) fail("/dashboard", "There is no pending agent request to withdraw");
+  revalidatePath("/dashboard");
+  fail("/dashboard", "Agent request withdrawn");
+}
+
 export async function answerRequest(f: FormData) {
   const me = await requireProfile();
   if (me.role !== "AGENT") fail("/dashboard", "Only agents can respond to student requests");

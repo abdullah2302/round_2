@@ -6,12 +6,17 @@ import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { PDF, PHOTO, upload } from "@/lib/files";
 import { fail, text } from "@/lib/form";
-import { requireProfile } from "@/lib/supabase";
+import { requireProfile, storage } from "@/lib/supabase";
 
 const name = z.string().trim().regex(/^[\p{L} .'-]{2,40}$/u, "Enter 2 to 40 letters");
 const schema = z.object({
   studentId: z.string().uuid("Select a student"),
   universityId: z.string().uuid("Select a university"),
+  firstName: name,
+  lastName: name,
+  phone: z.string().trim().regex(/^\+?[0-9 -]{10,16}$/, "Enter a valid phone number"),
+});
+const editSchema = z.object({
   firstName: name,
   lastName: name,
   phone: z.string().trim().regex(/^\+?[0-9 -]{10,16}$/, "Enter a valid phone number"),
@@ -57,6 +62,68 @@ export async function submitApplication(_: State, f: FormData): Promise<State> {
   }
   revalidatePath("/dashboard");
   return fail("/dashboard", "Form submitted");
+}
+
+export async function updateApplication(f: FormData) {
+  const me = await requireProfile();
+  if (me.role !== "AGENT") fail("/dashboard", "Only agents can edit applications");
+  const parsedId = z.string().uuid().safeParse(text(f, "id"));
+  if (!parsedId.success) fail("/dashboard", "Invalid application");
+  const id = parsedId.data;
+  const parsed = editSchema.safeParse({
+    firstName: f.get("firstName"),
+    lastName: f.get("lastName"),
+    phone: f.get("phone"),
+  });
+  if (!parsed.success) fail(`/dashboard/${id}`, "Enter valid applicant details");
+  const app = await db.application.findFirst({
+    where: { id, agentId: me.id, status: "PENDING" },
+    select: { email: true },
+  });
+  if (!app || !(await db.profile.findFirst({ where: { email: app.email, agentId: me.id, role: "STUDENT" } }))) {
+    fail("/dashboard", "Only your pending applications can be edited");
+  }
+  const updated = await db.application.updateMany({
+    where: { id, agentId: me.id, status: "PENDING" },
+    data: parsed.data,
+  });
+  if (!updated.count) fail(`/dashboard/${id}`, "This application is no longer pending");
+  revalidatePath("/dashboard", "layout");
+  fail(`/dashboard/${id}`, "Application updated");
+}
+
+export async function deletePendingApplication(f: FormData) {
+  const me = await requireProfile();
+  if (me.role !== "AGENT") fail("/dashboard", "Only agents can delete applications");
+  const parsedId = z.string().uuid().safeParse(text(f, "id"));
+  if (!parsedId.success) fail("/dashboard", "Invalid application");
+  const id = parsedId.data;
+  const app = await db.application.findFirst({
+    where: { id, agentId: me.id, status: "PENDING" },
+    select: { id: true, email: true, photoPath: true },
+  });
+  if (!app || !(await db.profile.findFirst({ where: { email: app.email, agentId: me.id, role: "STUDENT" } }))) {
+    fail("/dashboard", "Only your pending applications can be deleted");
+  }
+  const deleted = await db.$transaction(async (tx) => {
+    const result = await tx.application.deleteMany({
+      where: { id, agentId: me.id, status: "PENDING" },
+    });
+    if (!result.count) return false;
+    await tx.notification.updateMany({
+      where: { href: `/dashboard/${id}` },
+      data: { href: null },
+    });
+    return true;
+  });
+  if (!deleted) fail(`/dashboard/${id}`, "This application is no longer pending");
+  revalidatePath("/dashboard", "layout");
+  const { error } = await storage().remove([app.photoPath]);
+  if (error) {
+    console.error("Application was deleted, but its photo could not be removed", error);
+    fail("/dashboard", "Application deleted, but its photo could not be removed");
+  }
+  fail("/dashboard", "Application deleted");
 }
 
 export async function reviewApplication(f: FormData) {

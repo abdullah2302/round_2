@@ -2,8 +2,9 @@ import AgentPicker from "@/components/dashboard/AgentPicker";
 import ApplicationForm from "@/components/dashboard/ApplicationForm";
 import ApplicationList from "@/components/dashboard/ApplicationList";
 import { Prisma, Status } from "@prisma/client";
-import { answerRequest } from "@/actions/students";
+import { answerRequest, withdrawAgentRequest } from "@/actions/students";
 import SubmitButton from "@/components/SubmitButton";
+import ProfileEditor from "@/components/dashboard/ProfileEditor";
 import { db } from "@/lib/db";
 import { requireProfile, storage } from "@/lib/supabase";
 
@@ -91,6 +92,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <p className="mt-2 break-words text-white/80">Welcome, {me.name}. {dashboardCopy.description}</p>
       </header>
       {msg && <p role="status" className="note">{msg}</p>}
+      <ProfileEditor name={me.name} />
       <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map(([k, v]) => (
           <div key={k} className="panel min-w-0 p-3 sm:p-5"><dt className="text-sm sm:text-base">{k}</dt><dd className="text-2xl font-bold sm:text-3xl">{v}</dd></div>
@@ -112,6 +114,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <p className="mb-4 text-ink/70">Choose an agent to help manage your university applications.</p>
           )}
           {agents.length > 0 && <AgentPicker me={me} agents={agents} />}
+          {me.pendingAgentId && (
+            <form action={withdrawAgentRequest}>
+              <SubmitButton className="bg-white text-brand ring-1 ring-brand/25 hover:bg-paper">Withdraw pending request</SubmitButton>
+            </form>
+          )}
           {agents.length === 0 && <p>No agents are available yet.</p>}
         </section>
       )}
